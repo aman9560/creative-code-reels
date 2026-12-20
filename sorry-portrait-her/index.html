@@ -34,8 +34,8 @@
 
 const WORDS = ["I'm sorry", 'मुझे माफ़ कर दो', 'আমাকে ক্ষমা করো', 'என்னை மன்னித்துவிடு', 'ਮੈਨੂੰ ਮਾਫ਼ ਕਰ ਦੇ', 'Sorry yaar',
                'Lo siento', 'Je suis désolé', 'ごめんね', '미안해', 'Прости меня', 'Mi dispiace'];
-const FONT_PX = 9;          // text size: smaller = more detail (and slower)
-const LINE = 11;            // distance between rows
+const FONT_PX = 7;          // text size: smaller = more detail (and slower)
+const LINE = 8;            // distance between rows
 const HOVER = 70;           // radius of the colour brush, in pixels
 
 const cv = document.getElementById('stage'), ctx = cv.getContext('2d');
@@ -43,9 +43,12 @@ const src = document.createElement('canvas'), sx = src.getContext('2d', { willRe
 let words = [], pixels = null, W = 0, H = 0, mouse = { x: -999, y: -999 };
 
 function layout(img) {
-  H = Math.min(window.innerHeight, 900); W = Math.round(H * img.width / img.height);
+  const C = { x: 0.15, y: 0.17, w: 0.62, h: 0.83 };   // crop around her face
+  const cw = img.width * C.w, ch = img.height * C.h;
+  H = Math.min(window.innerHeight, 900); W = Math.round(H * cw / ch);
   cv.width = W; cv.height = H; src.width = W; src.height = H;
-  sx.drawImage(img, 0, 0, W, H); pixels = sx.getImageData(0, 0, W, H).data;
+  sx.filter = 'blur(5px)';
+  sx.drawImage(img, img.width * C.x, img.height * C.y, cw, ch, 0, 0, W, H); pixels = sx.getImageData(0, 0, W, H).data;
   ctx.font = `600 ${FONT_PX}px serif`; ctx.textBaseline = 'middle';
   words = [];
   for (let y = LINE / 2; y < H; y += LINE) {
@@ -70,7 +73,7 @@ function draw(t) {
   for (const wd of words) {
     const dx = wd.x + wd.w / 2 - mouse.x, dy = wd.y - mouse.y;
     const near = Math.exp(-(dx * dx + dy * dy) / (HOVER * HOVER));
-    const grey = Math.round(255 * Math.pow(wd.lum, 1.2));
+    const grey = Math.round(255 * Math.pow(wd.lum, 0.7));
     // under the mouse: the photo's colour, warmed towards red
     const tr = Math.min(255, wd.r * 0.7 + 90), tg = wd.g * 0.55, tb = wd.b * 0.6;
     const r = Math.round(grey + (tr - grey) * near), g = Math.round(grey + (tg - grey) * near), b = Math.round(grey + (tb - grey) * near);
