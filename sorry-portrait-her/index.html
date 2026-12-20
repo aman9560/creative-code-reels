@@ -41,9 +41,9 @@ const FONT_PX = 8;      // text size
 const LINE = 7;         // row spacing (smaller than the font = denser, more solid picture)
 const GAP = 2;          // space between words
 const HOVER = 80;       // radius of the hover brush, in pixels
-const BOOST = 1.35;     // colour saturation boost
+const BOOST = 1.7;     // colour saturation boost
 const UNDER = 0.5;      // how strongly the soft photo shows behind the words (0 = words only)
-const FLOOR = 38;       // darkest a word may be (0-255), so dark hair is still readable
+const FLOOR = 40;       // darkest a word may be (0-255), so dark hair is still readable
 
 const cv = document.getElementById('stage'), ctx = cv.getContext('2d');
 const src = document.createElement('canvas'), sx = src.getContext('2d', { willReadFrequently: true });
@@ -92,7 +92,7 @@ function layout(img, crop) {
       r /= n; g /= n; b /= n;
       // stretch brightness, then boost colour
       const l = 0.299 * r + 0.587 * g + 0.114 * b;
-      const target = clamp(((l - lo) / range) * 255);
+      const target = clamp(255 * Math.pow(clamp((l - lo) / range, 0, 1), 0.85));   // lift midtones
       const k = l > 1 ? target / l : 1;
       r *= k; g *= k; b *= k;
       const grey = 0.299 * r + 0.587 * g + 0.114 * b;
